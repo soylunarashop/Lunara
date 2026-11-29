@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="Lunara">
 <meta property="og:title" content="Lunara Shop">
 <meta property="og:description" content="Piezas pensadas para acompañar cada fase. Escríbenos y armamos tu pedido por WhatsApp.">
-<meta property="og:image" content="https://lunarashop.co/icono.png">
+<meta property="og:image" content="https://lunarashop.co/img/icono.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:url" content="https://lunarashop.co/">
@@ -20,15 +20,52 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lunara Shop">
 <meta name="twitter:description" content="Piezas pensadas para acompañar cada fase. Escríbenos y armamos tu pedido por WhatsApp.">
-<meta name="twitter:image" content="https://lunarashop.co/icono.png">
+<meta name="twitter:image" content="https://lunarashop.co/img/icono.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!-- CSS mínimo en línea: evita que los enlaces y el logo de WhatsApp se vean azules/enormes mientras carga la hoja de estilos -->
+<style>
+  a{color:inherit;text-decoration:none;}
+  .btn-wa,.float-wa{color:#08160f;}
+  .btn-wa svg,.btn-wa-ghost svg{width:19px;height:19px;flex-shrink:0;}
+  .float-wa{position:fixed;bottom:1.4rem;right:1.4rem;width:58px;height:58px;border-radius:50%;background:#3fae6b;display:flex;align-items:center;justify-content:center;}
+  .float-wa svg{width:28px;height:28px;}
+</style>
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/navidad.css">
 <link rel="icon" href="../img/icono.png" type="image/x-icon">
+<!-- MODO MANTENIMIENTO: para activarlo, deja la palabra "maintenance" en <body class="xmas maintenance">; para desactivarlo, bórrala -->
+<style>
+  #maintenance-screen{display:none;}
+  body.maintenance{overflow:hidden;height:100vh;}
+  body.maintenance #maintenance-screen{
+    position:fixed;inset:0;z-index:99999;
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(2rem + env(safe-area-inset-top,0px)) 1.6rem calc(2rem + env(safe-area-inset-bottom,0px));
+    text-align:center;color:#FBF6EE;
+    background:
+      radial-gradient(1.4px 1.4px at 12% 18%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 30% 62%, rgba(255,255,255,.8) 99%, transparent),
+      radial-gradient(1.6px 1.6px at 55% 12%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 72% 48%, rgba(255,255,255,.75) 99%, transparent),
+      radial-gradient(1.3px 1.3px at 88% 80%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 20% 88%, rgba(255,255,255,.7) 99%, transparent),
+      linear-gradient(180deg,#2A1F3D 0%,#43305F 100%);
+  }
+  .maintenance-content{max-width:30rem;display:flex;flex-direction:column;align-items:center;gap:1rem;}
+  .maintenance-brand{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.45em;font-size:1.3rem;margin-right:-.45em;}
+  .maintenance-icon{font-size:2.2rem;color:#F0DDAE;line-height:1;animation:maint-twinkle 2.4s ease-in-out infinite;}
+  .maintenance-eyebrow{margin:0;font-family:'Jost',sans-serif;font-size:.72rem;letter-spacing:.28em;color:#D8B676;}
+  .maintenance-content h1{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(2.2rem,9vw,3.2rem);color:#F0DDAE;}
+  .maintenance-message{margin:0;font-family:'Jost',sans-serif;font-size:1rem;line-height:1.65;opacity:.88;}
+  .maintenance-thanks{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.2rem;color:#E7B8CB;}
+  .maintenance-decoration{margin-top:.6rem;color:#D8B676;letter-spacing:.3em;font-size:.85rem;}
+  @keyframes maint-twinkle{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.55;transform:scale(.88);}}
+  @media (prefers-reduced-motion:reduce){.maintenance-icon{animation:none;}}
+</style>
 </head>
-<body class="xmas">
+<body class="xmas maintenance">
 
   <nav class="nav">
     <span class="nav-mark">LUNARA</span>
@@ -1338,7 +1375,7 @@
 
 </script>
 
-   <!-- MODO MANTENIMIENTO -->
+  <!-- MODO MANTENIMIENTO -->
   <div id="maintenance-screen">
     <div class="maintenance-content">
 
@@ -1363,6 +1400,6 @@
 
     </div>
   </div>
-  
+
 </body>
 </html>
