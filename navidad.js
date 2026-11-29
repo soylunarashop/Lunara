@@ -58,9 +58,16 @@
   drawLights();
 
   let resizeTimer;
+  // En el celular, al hacer scroll la barra del navegador aparece/desaparece y
+  // dispara "resize" solo por el alto. Solo reaccionamos si cambió el ANCHO.
+  let lightsTimer, lightsW = window.innerWidth;
   window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(drawLights, 150);
+    clearTimeout(lightsTimer);
+    lightsTimer = setTimeout(() => {
+      if (window.innerWidth === lightsW) return;
+      lightsW = window.innerWidth;
+      drawLights();
+    }, 150);
   });
 
 
@@ -240,10 +247,14 @@
     parade.classList.add("is-physics");
     init();
 
-    let rt;
+    let rt, paradeW = window.innerWidth;
     window.addEventListener("resize", () => {
       clearTimeout(rt);
-      rt = setTimeout(layout, 150);
+      rt = setTimeout(() => {
+        if (window.innerWidth === paradeW) return;
+        paradeW = window.innerWidth;
+        layout();
+      }, 150);
     });
 
     if ("IntersectionObserver" in window) {
@@ -275,13 +286,20 @@
   const ctx = canvas.getContext("2d");
   let w = 0, h = 0, dpr = 1, flakes = [], running = false, rafId = 0;
 
-  function resize() {
+  function resize(keepFlakes) {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = hero.clientWidth;
     h = hero.clientHeight;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (keepFlakes && flakes.length) {
+      // Solo cambió el alto (barra del navegador en el celular): conservamos
+      // los copos para que la nieve no se reinicie.
+      flakes.forEach(f => { if (f.x > w) f.x = Math.random() * w; });
+      return;
+    }
 
     const count = w < 600 ? 28 : 55;
     flakes = Array.from({ length: count }, () => makeFlake(true));
@@ -329,9 +347,14 @@
   }
 
   resize();
+  let snowW = window.innerWidth;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { drawLights(); resize(); }, 150);
+    resizeTimer = setTimeout(() => {
+      const widthChanged = window.innerWidth !== snowW;
+      snowW = window.innerWidth;
+      resize(!widthChanged);
+    }, 150);
   });
 
   // La nieve solo corre mientras el hero está visible
