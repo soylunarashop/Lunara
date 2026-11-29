@@ -336,8 +336,8 @@ body.xmas{
 .xmas .card{
   transition:border-color 0.3s ease, box-shadow 0.3s ease;
 }
-.xmas .card-price{color:var(--berry);}
-.xmas .card > .btn-wa-ghost{margin-top:auto;}
+.xmas .card-price{color:var(--berry);margin-top:auto;}
+.xmas .card > .btn-wa-ghost{margin-top:0;}
 .xmas .btn-wa-ghost:hover{border-color:var(--pine);background:rgba(47,90,71,.07);}
 .xmas .search:focus{border-color:var(--pine);}
 .xmas .menu-tab:hover{border-color:var(--pine);}
