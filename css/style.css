@@ -233,7 +233,8 @@
   }
 
   .hero-sub{
-    font-family: italic,serif;
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
     max-width:34ch;
     margin:1.6rem auto 2.6rem;
     color:var(--ink-muted);
@@ -397,6 +398,25 @@
   .card-img-wrap .card-img{
     margin-bottom:0;
   }
+
+  /* ---------- Deslizar fotos en la tarjeta ---------- */
+  .card-img-wrap.is-swipeable{
+    touch-action:pan-y;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .card-img-wrap.is-swipeable.is-dragging{cursor:grabbing;}
+  .card-img{-webkit-user-drag:none;}
+  .card-img.slide-in-right{animation:card-slide-right 0.28s ease-out;}
+  .card-img.slide-in-left{animation:card-slide-left 0.28s ease-out;}
+  @keyframes card-slide-right{
+    from{opacity:0.25;translate:14% 0;}
+    to{opacity:1;translate:0 0;}
+  }
+  @keyframes card-slide-left{
+    from{opacity:0.25;translate:-14% 0;}
+    to{opacity:1;translate:0 0;}
+  }
   .img-dots{
     position:absolute;
     bottom:0.6rem;
@@ -416,39 +436,6 @@
   }
   .dot.is-active{
     background:#fff;
-  }
-
-  .card-arrow{
-    position:absolute;
-    top:50%;
-    transform:translateY(-50%);
-    width:30px;
-    height:30px;
-    border-radius:50%;
-    border:none;
-    background:rgba(255,255,255,0.8);
-    color:var(--lilac-deep);
-    font-size:1.15rem;
-    line-height:1;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    cursor:pointer;
-    opacity:0;
-    transition:opacity 0.2s ease,background 0.15s ease;
-    z-index:2;
-  }
-  .card-img-wrap:hover .card-arrow{
-    opacity:1;
-  }
-  .card-arrow:hover{
-    background:#fff;
-  }
-  .card-arrow-prev{left:0.5rem;}
-  .card-arrow-next{right:0.5rem;}
-
-  @media(hover:none){
-    .card-arrow{opacity:1;}
   }
 
   /* ---------- LIGHTBOX ---------- */
