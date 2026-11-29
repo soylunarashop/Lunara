@@ -531,6 +531,7 @@
     font-size:1rem;
     color:var(--lilac-deep);
     letter-spacing:0.03em;
+    margin-top:auto;
     margin-bottom:0.9rem;
   }
 
