@@ -99,6 +99,10 @@
           Contenido
         </button>
 
+        <button data-section="santa">
+          Papá Noel
+        </button>
+
         <button data-section="stats">
           Estadísticas
         </button>
@@ -354,6 +358,45 @@
           </button>
 
         </form>
+
+      </section>
+
+
+      <!-- =========================
+           PAPÁ NOEL · CÓDIGOS DE DESCUENTO
+      ========================== -->
+
+      <section id="santa" class="section">
+
+        <div class="topbar">
+
+          <div>
+            <p class="eyebrow">Navidad</p>
+            <h1>Papá Noel y códigos</h1>
+          </div>
+
+          <button class="primary" id="newSantaBtn">
+            + Nuevo código
+          </button>
+
+        </div>
+
+
+        <div class="panel">
+
+          <p class="santa-help">
+            Papá Noel sigue pasando como siempre. Cuando llega la fecha y hora de un código,
+            su siguiente pasada es más lenta y lleva una pancarta con el código:
+            quien lo vea puede tocar a Papá Noel para copiarlo.
+            Cada visitante lo ve una sola vez por código. La <b>ventana</b> son los minutos
+            que el código sigue disponible para quien entre a la tienda después de la hora programada.
+          </p>
+
+          <div id="santaMessage" class="message hidden"></div>
+
+          <div id="santaList" class="product-list"></div>
+
+        </div>
 
       </section>
 
@@ -760,6 +803,111 @@
   </div>
 
 
+  <!-- =========================
+       MODAL CÓDIGO PAPÁ NOEL
+  ========================== -->
+
+  <div
+    id="santaModal"
+    class="hidden"
+    style="position:fixed;inset:0;background:rgba(20,16,13,.55);display:grid;place-items:center;padding:18px;z-index:20"
+  >
+
+    <form
+      id="santaForm"
+      class="panel"
+      style="width:min(560px,100%);max-height:94vh;overflow:auto"
+    >
+
+      <div class="panel-head">
+
+        <h2 id="santaFormTitle">
+          Nuevo código
+        </h2>
+
+        <button type="button" class="btn" id="closeSantaModal">
+          Cerrar
+        </button>
+
+      </div>
+
+
+      <div id="santaFormMessage" class="message hidden"></div>
+
+
+      <div class="form-grid">
+
+        <div class="field full">
+          <label>Código de descuento</label>
+          <input
+            id="sCode"
+            maxlength="24"
+            placeholder="Ej. LUNA15"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+          >
+        </div>
+
+        <div class="field full">
+          <label>Descripción (opcional)</label>
+          <input
+            id="sDesc"
+            maxlength="80"
+            placeholder="Ej. 15% de descuento en tu compra"
+          >
+          <small style="color:#756c64">
+            Se muestra en el aviso que aparece al copiar el código.
+          </small>
+        </div>
+
+        <div class="field">
+          <label>Fecha</label>
+          <input id="sDate" type="date">
+        </div>
+
+        <div class="field">
+          <label>Hora</label>
+          <input id="sTime" type="time">
+        </div>
+
+        <div class="field">
+          <label>Ventana (minutos)</label>
+          <input id="sWindow" type="number" min="1" max="720" step="1" value="10">
+        </div>
+
+        <div class="field">
+          <label>Estado</label>
+          <select id="sActive">
+            <option value="true">Activo</option>
+            <option value="false">Desactivado</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <small id="sTzNote" style="color:#756c64"></small>
+        </div>
+
+      </div>
+
+
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+
+        <button type="button" class="btn" id="cancelSantaBtn">
+          Cancelar
+        </button>
+
+        <button class="primary" id="saveSantaBtn" type="submit">
+          Guardar código
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+
   <!-- SUPABASE -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -887,6 +1035,7 @@
       loadProducts();
       loadReviews();
       loadContentSettings();
+      loadSanta();
 
       startInactivityWatch();
 
@@ -2472,6 +2621,332 @@
 
       }
     );
+
+
+    /* =========================
+       PAPÁ NOEL · CÓDIGOS DE DESCUENTO
+    ========================== */
+
+    let santaCodes = [];
+    let editingSantaId = null;
+
+    const pad2 = n => String(n).padStart(2, "0");
+
+    function santaStatus(c) {
+
+      const now = Date.now();
+      const start = Date.parse(c.inicio);
+      const end = start + c.ventana_min * 60000;
+
+      if (c.reclamado_en) return { text: "Reclamado", cls: "won" };
+      if (!c.activo) return { text: "Desactivado", cls: "off" };
+      if (now < start) return { text: "Programado", cls: "soon" };
+      if (now < end) return { text: "En vivo ahora", cls: "live" };
+
+      return { text: "Finalizado", cls: "off" };
+
+    }
+
+
+    function santaWhen(iso) {
+
+      return new Date(iso).toLocaleString("es-CO", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+
+    }
+
+
+    async function loadSanta() {
+
+      if (!sb) return;
+
+      const { data, error } = await sb
+        .from("codigos_santa")
+        .select("id,codigo,descripcion,inicio,ventana_min,activo,reclamado_en,ganador_nombre,reclamo_ref")
+        .order("inicio", { ascending: false });
+
+      if (error) {
+
+        console.error(error);
+
+        $("santaList").innerHTML =
+          '<div class="empty">No se pudieron cargar los códigos. ' +
+          '¿Ya ejecutaste <b>supabase_santa.sql</b> en el SQL Editor de Supabase?</div>';
+
+        return;
+      }
+
+      santaCodes = data || [];
+
+      renderSanta();
+
+    }
+
+
+    function renderSanta() {
+
+      const el = $("santaList");
+
+      if (!santaCodes.length) {
+
+        el.innerHTML =
+          '<div class="empty">Aún no hay códigos programados. Papá Noel pasa normal, sin pancarta.</div>';
+
+        return;
+      }
+
+      el.innerHTML = santaCodes.map(c => {
+
+        const st = santaStatus(c);
+
+        const extra = [
+          santaWhen(c.inicio),
+          `ventana ${c.ventana_min} min`,
+          c.descripcion ? escapeHTML(c.descripcion) : ""
+        ].filter(Boolean).join(" · ");
+
+        return `
+          <div class="product-row santa-row">
+
+            <div>
+
+              <div class="product-name">
+                <span class="santa-code">${escapeHTML(c.codigo)}</span>
+                <span class="pill ${st.cls}">${st.text}</span>
+              </div>
+
+              <div class="product-meta">${extra}</div>
+
+              ${c.reclamado_en ? `
+              <div class="santa-claim">
+                <b>Ganó:</b> ${escapeHTML(c.ganador_nombre || "—")}
+                · <b>Referencia:</b> <span class="santa-ref">${escapeHTML(c.reclamo_ref || "—")}</span>
+                · <b>Código:</b> ${escapeHTML(c.codigo)}
+                · ${santaWhen(c.reclamado_en)}
+              </div>` : ""}
+
+            </div>
+
+            <div class="actions">
+
+              ${c.reclamado_en ? `<button class="btn" onclick="releaseSanta('${c.id}')">Liberar</button>` : ""}
+
+              <button class="btn" onclick="previewSanta('${c.id}')">
+                Probar
+              </button>
+
+              <button class="btn" onclick="editSanta('${c.id}')">
+                Editar
+              </button>
+
+              <button class="btn danger" onclick="deleteSanta('${c.id}')">
+                Eliminar
+              </button>
+
+            </div>
+
+          </div>
+        `;
+
+      }).join("");
+
+    }
+
+
+    // Los estados ("Programado" → "En vivo" → "Finalizado") se refrescan solos
+    setInterval(() => {
+      if ($("santa").classList.contains("active")) loadSanta();   // recarga: así aparecen los reclamos nuevos
+    }, 30000);
+
+
+    // Libera un código reclamado (borra el ganador) para que pueda reclamarse otra vez
+    async function releaseSanta(id) {
+
+      const c = santaCodes.find(x => x.id === id);
+
+      if (!c || !confirm("¿Liberar el código " + c.codigo + "? Se borrará el ganador (" + (c.ganador_nombre || "—") + ") y otra persona podrá reclamarlo.")) return;
+
+      const { error } = await sb
+        .from("codigos_santa")
+        .update({ reclamado_en: null, ganador_nombre: null, reclamo_ref: null })
+        .eq("id", id);
+
+      if (error) { console.error(error); alert("No se pudo liberar: " + error.message); return; }
+
+      loadSanta();
+
+    }
+
+
+    function openSantaModal(c = null) {
+
+      editingSantaId = c?.id || null;
+
+      $("santaFormTitle").textContent =
+        c ? "Editar código" : "Nuevo código";
+
+      message($("santaFormMessage"), "", false);
+
+      if (c) {
+
+        const d = new Date(c.inicio);
+
+        $("sCode").value = c.codigo;
+        $("sDesc").value = c.descripcion || "";
+        $("sDate").value = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        $("sTime").value = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        $("sWindow").value = c.ventana_min;
+        $("sActive").value = String(c.activo);
+
+      } else {
+
+        const d = new Date();
+
+        $("sCode").value = "";
+        $("sDesc").value = "";
+        $("sDate").value = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        $("sTime").value = "18:00";
+        $("sWindow").value = 10;
+        $("sActive").value = "true";
+
+      }
+
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+      $("sTzNote").textContent =
+        `La hora se toma de este dispositivo (${tz || "tu zona horaria"}) y se aplica igual para todos los visitantes.`;
+
+      $("santaModal").classList.remove("hidden");
+      $("santaModal").style.display = "grid";
+
+    }
+
+
+    function closeSantaModal() {
+
+      $("santaModal").classList.add("hidden");
+      $("santaModal").style.display = "none";
+
+    }
+
+
+    window.editSanta = id => {
+
+      const c = santaCodes.find(x => x.id === id);
+
+      if (c) openSantaModal(c);
+
+    };
+
+
+    window.previewSanta = id => {
+
+      // Abre la tienda y Papá Noel pasa con este código ahora mismo (solo funciona con tu sesión iniciada)
+      window.open("index.html?santa_preview=" + encodeURIComponent(id), "_blank");
+
+    };
+
+
+    window.deleteSanta = async id => {
+
+      const c = santaCodes.find(x => x.id === id);
+
+      if (!c || !confirm(`¿Eliminar el código ${c.codigo}?`)) return;
+
+      const { error } = await sb
+        .from("codigos_santa")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+
+        console.error(error);
+
+        message($("santaMessage"), error.message || "No se pudo eliminar el código.");
+
+        return;
+      }
+
+      message($("santaMessage"), "", false);
+
+      loadSanta();
+
+    };
+
+
+    $("newSantaBtn").onclick = () => openSantaModal();
+    $("closeSantaModal").onclick = closeSantaModal;
+    $("cancelSantaBtn").onclick = closeSantaModal;
+
+
+    $("santaForm").addEventListener("submit", async event => {
+
+      event.preventDefault();
+
+      const codigo = $("sCode").value.trim().replace(/\s+/g, "");
+      const descripcion = $("sDesc").value.trim();
+      const fecha = $("sDate").value;
+      const hora = $("sTime").value;
+      const ventana = parseInt($("sWindow").value, 10);
+      const activo = $("sActive").value === "true";
+
+      const msg = $("santaFormMessage");
+
+      if (!codigo) return message(msg, "Escribe el código de descuento.");
+      if (!fecha || !hora) return message(msg, "Elige la fecha y la hora.");
+
+      const inicio = new Date(`${fecha}T${hora}`);
+
+      if (isNaN(inicio.getTime())) return message(msg, "La fecha u hora no es válida.");
+      if (!(ventana >= 1 && ventana <= 720)) return message(msg, "La ventana debe estar entre 1 y 720 minutos.");
+
+      const payload = {
+        codigo,
+        descripcion: descripcion || null,
+        inicio: inicio.toISOString(),
+        ventana_min: ventana,
+        activo
+      };
+
+      const btn = $("saveSantaBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+
+      try {
+
+        const query = editingSantaId
+          ? sb.from("codigos_santa").update(payload).eq("id", editingSantaId)
+          : sb.from("codigos_santa").insert(payload);
+
+        const { error } = await query;
+
+        if (error) throw error;
+
+        closeSantaModal();
+
+        loadSanta();
+
+      } catch (error) {
+
+        console.error(error);
+
+        message(msg, error.message || "No se pudo guardar el código.");
+
+      } finally {
+
+        btn.disabled = false;
+        btn.textContent = "Guardar código";
+
+      }
+
+    });
 
 
     $("newProductBtn").onclick =
