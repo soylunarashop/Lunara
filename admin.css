@@ -580,3 +580,65 @@ textarea:focus{
   }
 
 }
+
+
+/* ---------- PAPÁ NOEL · CÓDIGOS ---------- */
+
+.santa-help{
+  margin:0 0 16px;
+  font-size:14px;
+  line-height:1.6;
+  color:var(--muted);
+}
+
+.santa-row{
+  grid-template-columns:1fr auto;
+}
+
+.santa-code{
+  font-weight:600;
+  letter-spacing:.08em;
+  margin-right:8px;
+}
+
+.pill{
+  display:inline-block;
+  padding:2px 9px;
+  border-radius:999px;
+  font-size:11px;
+  letter-spacing:.04em;
+  vertical-align:middle;
+  background:#eee;
+  color:#6b6270;
+}
+
+.pill.soon{background:var(--lilac-light);color:var(--lilac-deep);}
+.pill.live{background:#DDEFE3;color:#2F5A47;}
+.pill.off{background:#eee;color:#8a8190;}
+.pill.won{background:#F3E6C4;color:#7A5A12;}
+
+.santa-claim{
+  margin-top:6px;
+  padding:7px 10px;
+  border-radius:8px;
+  background:#FBF3DC;
+  color:#5b4510;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.santa-ref{
+  font-weight:600;
+  letter-spacing:.08em;
+}
+
+@media(max-width:800px){
+  .santa-row{
+    grid-template-columns:1fr;
+  }
+
+  .santa-row .actions{
+    grid-column:1;
+    flex-wrap:wrap;
+  }
+}
