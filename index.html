@@ -64,8 +64,18 @@
   @keyframes maint-twinkle{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.55;transform:scale(.88);}}
   @media (prefers-reduced-motion:reduce){.maintenance-icon{animation:none;}}
 </style>
+<style>
+/* Evita el destello de los textos por defecto mientras llegan los de Supabase */
+#txt-hero-eyebrow,#txt-hero-title,#txt-hero-sub,#txt-collection-eyebrow,
+#txt-collection-title,#txt-statement,#txt-reviews-eyebrow,#txt-reviews-title{transition:opacity .35s ease;}
+body.content-loading #txt-hero-eyebrow,body.content-loading #txt-hero-title,
+body.content-loading #txt-hero-sub,body.content-loading #txt-collection-eyebrow,
+body.content-loading #txt-collection-title,body.content-loading #txt-statement,
+body.content-loading #txt-reviews-eyebrow,body.content-loading #txt-reviews-title{opacity:0;}
+</style>
+<noscript><style>body.content-loading *{opacity:1 !important;}</style></noscript>
 </head>
-<body class="xmas">
+<body class="xmas content-loading">
 
   <nav class="nav">
     <span class="nav-mark">LUNARA</span>
@@ -346,9 +356,9 @@
         <span class="bauble-cap" aria-hidden="true"></span>
         <img class="hero-img" src="icono.png" alt="Lunara">
       </div>
-      <p class="hero-eyebrow" id="txt-hero-eyebrow"></p>
+      <p class="hero-eyebrow" id="txt-hero-eyebrow">Edición de Navidad</p>
       <h1 class="hero-title" id="txt-hero-title">Lunara</h1>
-      <p class="hero-sub" id="txt-hero-sub"></p>
+      <p class="hero-sub" id="txt-hero-sub">Regalos para brillar esta Navidad.</p>
       <a class="btn-wa" id="cta-hero" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.3 2 11.6c0 1.9.6 3.7 1.6 5.2L2 22l5.4-1.4c1.5.8 3.1 1.2 4.6 1.2 5.5 0 10-4.3 10-9.6S17.5 2 12 2zm0 17.4c-1.4 0-2.8-.4-4-1.1l-.3-.2-3.2.8.9-3.1-.2-.3c-.8-1.3-1.3-2.7-1.3-4.3 0-4.3 3.6-7.8 8-7.8s8 3.5 8 7.8-3.6 8-8 8zm4.4-5.8c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7 1-.1.2-.3.2-.5.1-1.3-.6-2.2-1.2-3-2.6-.2-.4.2-.4.6-1.2.1-.1 0-.3 0-.4-.1-.1-.5-1.3-.7-1.8-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2 1 2.4c.1.1 1.6 2.5 4 3.5.6.2 1 .4 1.4.5.6.2 1.1.1 1.5-.1.5-.2 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.1-.4-.2z"/></svg>
         Escríbenos por WhatsApp
@@ -363,8 +373,8 @@
   <!-- COLLECTION -->
   <section class="collection" id="pedir">
     <div class="section-head">
-      <p class="section-eyebrow" id="txt-collection-eyebrow"></p>
-      <h2 class="section-title" id="txt-collection-title"></h2>
+      <p class="section-eyebrow" id="txt-collection-eyebrow">Disponible ahora</p>
+      <h2 class="section-title" id="txt-collection-title">Colección Luna Creciente</h2>
     </div>
 
     <div class="filters">
@@ -382,7 +392,7 @@
     <span class="bow-spark bow-spark--extra-top bow-spark--r" aria-hidden="true"></span>
     <span class="bow-spark bow-spark--extra-low bow-spark--l" aria-hidden="true"></span>
     <span class="bow-spark bow-spark--extra-low bow-spark--r" aria-hidden="true"></span>
-    <p id="txt-statement"></p>
+    <p id="txt-statement">Moda, belleza y detalles para regalar, y para regalarte, esta Navidad.</p>
     <div class="phase-row">
       <div class="phase phase--crescent"></div>
       <div class="phase phase--half"></div>
@@ -394,8 +404,8 @@
   <!-- RESEÑAS -->
   <section class="reviews" id="resenas">
     <div class="section-head">
-      <p class="section-eyebrow" id="txt-reviews-eyebrow"></p>
-      <h2 class="section-title" id="txt-reviews-title"></h2>
+      <p class="section-eyebrow" id="txt-reviews-eyebrow">Lo que dicen de nosotras</p>
+      <h2 class="section-title" id="txt-reviews-title">Reseñas de clientes</h2>
     </div>
 
     <div class="reviews-grid" id="reviews-grid"></div>
@@ -456,7 +466,7 @@
   const $ = id => document.getElementById(id);
 
   const WHATSAPP_NUMBER = "573232971714";
-  const DEFAULT_MESSAGE = "Hola, quiero más información sobre los productos de Lunara.";
+  const DEFAULT_MESSAGE = "Hola, quiero más información sobre los regalos de Navidad de Lunara.";
 
   const WA_ICON = `
     <svg viewBox="0 0 24 24" fill="currentColor">
@@ -531,6 +541,8 @@
   let lightboxImages = [];
   let lightboxIndex = 0;
 
+  /* Precarga de la segunda foto: así el cambio es instantáneo
+     y no hay que esperar a que se descargue al deslizar. */
   const preloadedImages = new Set();
 
   function preloadSecondImage(id) {
@@ -648,16 +660,19 @@
 
   /* =========================
      DESLIZAR FOTOS EN LAS TARJETAS
+     Celular: deslizar con el dedo.
+     PC: arrastrar con el mouse o deslizar
+     con dos dedos en el panel táctil.
   ========================= */
 
   (function setupCardSwipe() {
     const grid = document.getElementById("product-grid");
     if (!grid) return;
 
-    const AXIS_LOCK = 8;
-    const SWIPE_MIN = 24;
-    const FLICK_MIN = 12;
-    const FLICK_MAX_MS = 350;
+    const AXIS_LOCK = 8;       // px para decidir si el gesto es horizontal o vertical
+    const SWIPE_MIN = 24;      // px: al pasar esto la foto cambia al instante
+    const FLICK_MIN = 12;      // px: un gesto corto pero rápido también cuenta
+    const FLICK_MAX_MS = 350;  // ...si se hace en menos de este tiempo
 
     let drag = null;
     let suppressClick = false;
@@ -669,6 +684,8 @@
 
     const getId = wrap =>
       wrap.querySelector(".card-img").id.replace("cardImg-", "");
+
+    /* ---- Dedo (celular) y mouse (arrastrar) ---- */
 
     grid.addEventListener("pointerdown", e => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -700,6 +717,7 @@
       if (!drag.horizontal) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK) return;
 
+        // Claramente vertical: es scroll normal de la página
         if (Math.abs(dx) < Math.abs(dy) * 0.8) {
           drag = null;
           return;
@@ -711,6 +729,8 @@
         try { drag.wrap.setPointerCapture(e.pointerId); } catch (_) {}
       }
 
+      // Cambia la foto apenas el dedo/mouse recorre lo mínimo,
+      // sin esperar a que lo sueltes
       if (Math.abs(dx) >= SWIPE_MIN) {
         drag.done = true;
         cycleCardImage(drag.id, dx < 0 ? 1 : -1);
@@ -727,11 +747,13 @@
 
       if (!horizontal) return;
 
+      // Evita que al soltar se abra el visor grande
       suppressClick = true;
       setTimeout(() => { suppressClick = false; }, 80);
 
       if (cancelled || done) return;
 
+      // Gesto corto pero rápido (un "flick")
       const dx = e.clientX - x;
       const elapsed = performance.now() - t;
 
@@ -750,6 +772,8 @@
       e.preventDefault();
     }, true);
 
+    /* ---- Panel táctil del PC (dos dedos hacia los lados) ---- */
+
     let wheelAcc = 0;
     let wheelLocked = false;
     let wheelTimer = null;
@@ -758,10 +782,14 @@
       const wrap = getWrap(e.target);
       if (!wrap) return;
 
+      // Gesto claramente vertical: deja que la página haga scroll normal.
+      // (Los gestos del panel táctil casi nunca son perfectamente horizontales,
+      // por eso se tolera algo de movimiento vertical.)
       if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 0.7) return;
 
       e.preventDefault();
 
+      // Un gesto = un cambio de foto (ignora la inercia del panel táctil)
       clearTimeout(wheelTimer);
       wheelTimer = setTimeout(() => {
         wheelAcc = 0;
@@ -850,6 +878,18 @@
         return;
       }
 
+      /*
+        Supabase:
+        
+        nombre    → nombre
+        precio    → precio
+        categoria → categoria
+        foto_url  → foto_url
+
+        Aquí creamos el formato interno
+        que ya utiliza la interfaz.
+      */
+
       PRODUCTS = (data || [])
         .map(producto => ({
           id: producto.id,
@@ -891,9 +931,25 @@
 
   /* =========================
      TEXTOS / TÍTULOS EDITABLES
+     (se guardan desde el panel admin
+     en la tabla "Configuracion")
   ========================= */
 
+  // Muestra los textos (los de Supabase si llegaron, o los de respaldo si no)
+  function revealContent() {
+    document.body.classList.remove("content-loading");
+  }
+
   async function loadContent() {
+    setTimeout(revealContent, 3000);          // por si Supabase tarda o falla
+    try {
+      await cargarTextos();
+    } finally {
+      revealContent();
+    }
+  }
+
+  async function cargarTextos() {
 
     if (!supabaseClient) return;
 
@@ -915,12 +971,14 @@
       });
 
       const aplicar = (id, clave) => {
+
         const valor = textos[clave];
+
+        if (!valor) return;
+
         const el = $(id);
-        if (!el) return;
-        if (typeof valor === "string") {
-          el.textContent = valor;
-        }
+
+        if (el) el.textContent = valor;
       };
 
       aplicar("txt-hero-eyebrow", "hero_eyebrow");
@@ -1044,7 +1102,7 @@
 
 
   /* =========================
-     CATEGORÍAS
+     CATEGORÍAS (dentro del menú hamburguesa)
   ========================= */
 
   function renderTabs() {
@@ -1320,12 +1378,25 @@
 
   /* =========================
      CONTADOR DE VISITAS
+     (suma 1 visita al día actual;
+     no guarda IP ni datos personales)
   ========================= */
 
   if (supabaseClient) {
     supabaseClient.rpc("incrementar_visita_hoy").then(({ error }) => {
       if (error) console.error("No se pudo registrar la visita:", error);
     });
+  }
+
+
+  /* =========================
+     PAPÁ NOEL CON CÓDIGO DE DESCUENTO
+     (los códigos se programan en admin.html > Papá Noel;
+     la animación vive en navidad.js)
+  ========================= */
+
+  if (supabaseClient && window.LunaraSanta) {
+    window.LunaraSanta.connect(supabaseClient, { whatsapp: WHATSAPP_NUMBER });
   }
 
 
