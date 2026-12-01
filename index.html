@@ -75,7 +75,21 @@ body.content-loading #txt-reviews-eyebrow,body.content-loading #txt-reviews-titl
 </style>
 <noscript><style>body.content-loading *{opacity:1 !important;}</style></noscript>
 </head>
-<body class="xmas content-loading">
+<body class="xmas content-loading maintenance">
+
+  <!-- PANTALLA DE MANTENIMIENTO (solo se ve si el body tiene la clase "maintenance") -->
+  <div id="maintenance-screen" role="status">
+    <div class="maintenance-content">
+      <span class="maintenance-brand">LUNARA</span>
+      <span class="maintenance-icon" aria-hidden="true">☾</span>
+      <p class="maintenance-eyebrow">MANTENIMIENTO</p>
+      <h1>Volvemos pronto</h1>
+      <p class="maintenance-message">Estamos haciendo unos ajustes en la tienda y volveremos muy pronto, con más códigos de descuento que Papá Noel traerá para ti. 🎅</p>
+      <p class="maintenance-thanks">Gracias por tu paciencia</p>
+      <div class="maintenance-decoration" aria-hidden="true">✦ ✦ ✦</div>
+    </div>
+  </div>
+
 
   <nav class="nav">
     <span class="nav-mark">LUNARA</span>
@@ -488,7 +502,8 @@ body.content-loading #txt-reviews-eyebrow,body.content-loading #txt-reviews-titl
     !window.LUNARA_CONFIG.SUPABASE_URL.includes("PEGA_AQUI") &&
     !window.LUNARA_CONFIG.SUPABASE_ANON_KEY.includes("PEGA_AQUI");
 
-  const supabaseClient = configured
+  // En modo mantenimiento no se conecta a Supabase (no gasta cuota)
+  const supabaseClient = configured && !document.body.classList.contains("maintenance")
     ? window.supabase.createClient(
         window.LUNARA_CONFIG.SUPABASE_URL,
         window.LUNARA_CONFIG.SUPABASE_ANON_KEY
