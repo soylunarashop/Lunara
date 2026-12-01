@@ -708,3 +708,118 @@ body.xmas{
   .xmas .menu-tab,
   .xmas .menu-tab::before{transition:none;}
 }
+
+
+/* =====================================================
+   PAPÁ NOEL CON CÓDIGO DE DESCUENTO
+   La pancarta solo existe durante la pasada con código
+   (se programa desde el panel admin → "Papá Noel").
+===================================================== */
+
+/* Zonas clicables: invisibles y sin efecto, salvo durante la pasada con código */
+.xmas .santa-parade .santa-hit{pointer-events:none;}
+.xmas .santa-parade.is-code .santa-hit{pointer-events:all;cursor:pointer;}
+.xmas .santa-parade svg{-webkit-tap-highlight-color:transparent;}
+
+.xmas .santa-banner{filter:drop-shadow(0 6px 8px rgba(20,10,25,.4));}
+.xmas .banner-rope{fill:none;stroke:#D8B676;stroke-width:2;stroke-linecap:round;}
+.xmas .banner-body{
+  fill:#FBF6EE;
+  stroke:#D8B676;stroke-width:3;stroke-linejoin:round;
+  transition:fill .25s ease;
+}
+.xmas .santa-banner.is-copied .banner-body{fill:#E4EFE8;}
+.xmas .banner-inner{
+  fill:none;
+  stroke:#D8B676;stroke-width:1.2;stroke-dasharray:2 5;stroke-linecap:round;
+  opacity:.8;
+}
+.xmas .banner-cap{
+  font-family:'Jost',Arial,sans-serif;font-weight:600;
+  letter-spacing:.28em;
+  fill:#8F6C2B;
+}
+.xmas .banner-code{
+  font-family:'Jost',Arial,sans-serif;font-weight:700;
+  letter-spacing:.06em;
+  fill:#B02A5B;
+}
+.xmas .banner-hint{
+  font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;
+  fill:#F0DDAE;
+  stroke:rgba(20,10,25,.75);stroke-width:3.2px;paint-order:stroke;stroke-linejoin:round;
+}
+
+/* Aviso al copiar */
+.xmas .santa-toast,
+.santa-toast{
+  position:fixed;
+  left:.6rem;right:.6rem;margin:0 auto;width:max-content;box-sizing:border-box;
+  bottom:calc(1.4rem + env(safe-area-inset-bottom,0px));
+  z-index:400;
+  display:flex;flex-direction:column;gap:.2rem;align-items:center;text-align:center;
+  max-width:min(92vw,420px);
+  padding:.85rem 1.3rem;
+  border-radius:14px;
+  background:#2F5A47;
+  color:#FBF6EE;
+  border:1px solid #D8B676;
+  box-shadow:0 14px 34px rgba(20,10,25,.4);
+  font-family:'Jost',Arial,sans-serif;
+  opacity:0;
+  transform:translateY(16px);
+  pointer-events:none;
+  transition:opacity .3s ease, transform .3s ease;
+}
+.santa-toast strong{font-size:1rem;font-weight:600;letter-spacing:.02em;}
+.santa-toast span{font-size:.85rem;color:#F0DDAE;}
+.santa-toast.is-on{opacity:1;transform:none;}
+
+@media (prefers-reduced-motion:reduce){
+  .santa-toast{transition:none;}
+}
+
+/* Alerta "Papá Noel va a pasar" */
+.santa-alert{
+  position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));
+  left:.6rem;right:.6rem;margin:0 auto;z-index:410;
+  width:max-content;max-width:min(calc(100vw - 1.2rem),520px);box-sizing:border-box;
+  display:flex;gap:.7rem;align-items:center;justify-content:space-between;
+  padding:.7rem .9rem;border-radius:14px;background:#2F5A47;color:#FBF6EE;
+  border:1px solid #D8B676;box-shadow:0 14px 34px rgba(20,10,25,.4);
+  font:500 .9rem/1.3 'Jost',Arial,sans-serif;
+  opacity:0;transform:translateY(-16px);pointer-events:none;transition:opacity .3s ease,transform .3s ease;
+}
+.santa-alert.is-on{opacity:1;transform:none;pointer-events:auto;}
+.santa-alert span{min-width:0;}
+.santa-alert button{flex:none;padding:.45rem .95rem;border:0;border-radius:999px;background:#D8B676;color:#2A1A22;font:600 .85rem 'Jost',Arial,sans-serif;cursor:pointer;}
+@media (max-width:420px){
+  .santa-alert{font-size:.84rem;gap:.55rem;padding:.6rem .75rem;}
+}
+
+/* Botón de reclamo (5 min): abajo a la izquierda; sube mientras se ve el aviso de copiado */
+.santa-claim-btn{
+  position:fixed;left:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:405;
+  max-width:calc(100vw - 6.2rem);box-sizing:border-box;
+  padding:.75rem 1.05rem;border:1px solid #D8B676;border-radius:999px;background:#2F5A47;color:#FBF6EE;
+  font:600 .92rem/1.2 'Jost',Arial,sans-serif;text-align:center;box-shadow:0 10px 26px rgba(20,10,25,.4);cursor:pointer;
+  opacity:0;transform:translateY(12px);pointer-events:none;
+  transition:opacity .3s ease,transform .3s ease,bottom .25s ease;
+}
+.santa-claim-btn.is-on{opacity:1;transform:none;pointer-events:auto;}
+body.santa-toast-on .santa-claim-btn{bottom:calc(8rem + env(safe-area-inset-bottom,0px));}
+
+/* Cuadro de reclamo */
+.santa-modal{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(20,10,25,.6);}
+.santa-modal__card{position:relative;width:min(100%,400px);padding:1.5rem 1.3rem 1.3rem;border-radius:18px;background:#FBF6EE;color:#2A1A22;font-family:'Jost',Arial,sans-serif;box-shadow:0 24px 60px rgba(20,10,25,.5);}
+.santa-modal__card h3{margin:0 0 .4rem;font-size:1.25rem;}
+.santa-modal__p{margin:0 0 1rem;font-size:.92rem;color:#5b4650;}
+.santa-modal__card label{display:block;margin-bottom:.8rem;font-size:.85rem;font-weight:500;}
+.santa-modal__card input{display:block;width:100%;box-sizing:border-box;margin-top:.3rem;padding:.7rem .8rem;border:1px solid #cdbfae;border-radius:10px;font:inherit;font-size:1rem;background:#fff;}
+.santa-modal__err{min-height:1.2em;margin:0 0 .6rem;font-size:.85rem;color:#a3302a;}
+.santa-modal__go{display:block;width:100%;box-sizing:border-box;padding:.85rem;border:0;border-radius:999px;background:#2F5A47;color:#FBF6EE;font:600 1rem 'Jost',Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer;}
+.santa-modal__go:disabled{opacity:.6;cursor:default;}
+.santa-modal__x{position:absolute;top:.5rem;right:.7rem;border:0;background:none;font-size:1.6rem;line-height:1;color:#5b4650;cursor:pointer;}
+@media (prefers-reduced-motion:reduce){.santa-alert,.santa-claim-btn{transition:none;}}
+
+.santa-modal__alt{margin-top:.6rem;background:transparent;color:#2F5A47;border:1px solid #2F5A47;}
